@@ -280,17 +280,18 @@ aside.modal{top:16%;bottom:auto;right:auto;left:50%;transform:translateX(-50%);w
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={lean:true,lang:'vi',in:false,name:'An',tab:'today',step:'checkin',pick:null,theme:null,drawer:null,sel:'w1',newStage:false,
+const S={lean:true,lang:'vi',in:false,name:'',tab:'today',step:'checkin',pick:null,theme:null,drawer:null,sel:'w1',newStage:false,
  ci:{mood:null,tone:null,breath:false},eod:{feel:null,closed:false},diary:[],pnotes:[],qi:0,released:0};
-const D={name:'An',worry:'',urgent:'',add:'',did:'',rel:'',slot:'eve',sub:'',note:'',pms:'',pn:'',pct:null,nsName:''};
-let T=8*3600+45*60,lastZone=null,uid=100,graceUntil=0,graceUsed=false;
+const D={name:'',worry:'',urgent:'',add:'',did:'',rel:'',slot:'eve',sub:'',note:'',pms:'',pn:'',pct:null,nsName:''};
+const nowSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+let T=nowSec(),lastZone=null,uid=100,graceUntil=0,graceUsed=false;
 const nid=p=>p+(uid++);
 
 /* ---------- copy: [vi, en] ---------- */
 const X={
  brand:['Mầm','Sprout'],
  lgTitle:['Chào mừng về nhà','Welcome home'],lgSub:['Một góc yên tĩnh để bạn đi chậm và đi đều.','A quiet corner to move slowly and steadily.'],
- lgName:['Tên của bạn','Your name'],lgPass:['Mã vào cửa','Passcode'],lgBtn:['Vào nhà','Come in'],lgDemo:['Chưa có khóa thật: nhập gì cũng được. Dữ liệu lưu trên máy này.','No real lock yet: type anything. Data stays on this device.'],lgGoogle:['Đăng nhập bằng Google (lưu vào Drive của bạn)','Sign in with Google (saves to your Drive)'],lgOr:['hoặc dùng thử trên máy này','or try it on this device'],lgNoId:['Chưa cấu hình Google Client ID trong file.','Google Client ID is not set in the file.'],gLocal:['Lưu trên máy này','Saved on this device'],gSaving:['Đang lưu…','Saving…'],gSaved:['Đã lưu · Drive','Saved · Drive'],gAuth:['Kết nối lại Drive','Reconnect Drive'],gErr:['Chưa lưu được · thử lại','Not saved · retry'],gOut:['Ngắt Google','Disconnect Google'],clrDemo:['Xóa dữ liệu mẫu','Clear sample data'],clrAsk:['Xóa toàn bộ dữ liệu mẫu và bắt đầu trống?','Clear all sample data and start empty?'],chStage:['Chặng đầu tiên','First stage'],lgPriv:['Chỉ mình bạn xem được những gì ở đây.','Only you can see what is in here.'],
+ lgName:['Tên của bạn','Your name'],lgPass:['Mã vào cửa','Passcode'],lgBtn:['Vào nhà','Come in'],lgDemo:['Chưa có khóa thật: nhập gì cũng được. Dữ liệu lưu trên máy này.','No real lock yet: type anything. Data stays on this device.'],lgGoogle:['Đăng nhập bằng Google (lưu vào Drive của bạn)','Sign in with Google (saves to your Drive)'],lgOr:['hoặc dùng thử trên máy này','or try it on this device'],lgNoId:['Chưa cấu hình Google Client ID trong file.','Google Client ID is not set in the file.'],gLocal:['Lưu trên máy này','Saved on this device'],gSaving:['Đang lưu…','Saving…'],gSaved:['Đã lưu · Drive','Saved · Drive'],gAuth:['Kết nối lại Drive','Reconnect Drive'],gErr:['Chưa lưu được · thử lại','Not saved · retry'],gOut:['Đăng xuất','Sign out'],clrDemo:['Xóa dữ liệu mẫu','Clear sample data'],clrAsk:['Xóa toàn bộ dữ liệu mẫu và bắt đầu trống?','Clear all sample data and start empty?'],chStage:['Chặng đầu tiên','First stage'],lgPriv:['Chỉ mình bạn xem được những gì ở đây.','Only you can see what is in here.'],
  tToday:['Hôm nay','Today'],tTree:['Cây lo âu','Worry tree'],tUrgent:['Việc gấp','Urgent'],notes:['Ghi chú','Notes'],tMonth:['Tháng này','This month'],tYear:['Cả năm','Whole year'],
  sWork:['Công việc 9–5','Work 9–5'],sMe:['Dự án cá nhân','Personal projects'],lockTip:['Hết giờ làm rồi, việc công ty để mai nhé','Work is done for today. Office tasks can wait until tomorrow'],
  st1:['Chào ngày','Check-in'],st2:['Việc hôm nay','Today'],st3:['Khép ngày','Wind down'],
@@ -343,10 +344,10 @@ rvBtn:['Review quý','Quarter review'],rvT:['Review quý: nhìn lại các chặ
  doneT:['Ngủ ngon nhé','Sleep well'],doneTx:['Nhật ký đã được cất. Mai mình gặp lại.','Your diary is saved. See you tomorrow.'],more:['Viết thêm','Write more'],
  sleepTx:['Mầm đi ngủ đây. Bạn cũng nghỉ nhé. Mọi thứ đã được cất an toàn, sáng mai mình tiếp tục.','Sprout is going to sleep. Rest too. Everything is stored safely and we continue in the morning.'],
  sleepT:['21:30 rồi','It is 21:30'],sleepBack:['(Demo) Quay về 08:45','(Demo) Back to 08:45'],sleepMore:['Xin thêm 2 phút để khép nốt dòng đang viết','Two more minutes to finish what I am writing'],
- rQuick:['Ghi nhanh','Quick note'],rDiary:['Nhật ký','Diary'],rTheme:['Sáng/Tối','Theme'],rLab:['Thử giờ','Try time'],
+ rQuick:['Ghi nhanh','Quick note'],rDiary:['Nhật ký','Diary'],rTheme:['Sáng/Tối','Theme'],rLab:['Cài đặt','Settings'],
  qT:['Ghi nhanh một điều chen ngang','Jot down an intruding thought'],close:['Đóng','Close'],
  dT:['Nhật ký','Diary'],dEmpty:['Chưa có trang nào.','No pages yet.'],dLet:['Đã thả','Let go'],
- lT:['Thử giờ (chỉ trong demo)','Try the clock (demo only)'],lNow:['Bây giờ','Now'],
+ lT:['Cài đặt','Settings'],lNow:['Bây giờ','Now'],
  j1:['08:45 · Chào ngày','08:45 · Check-in'],j2:['10:30 · Giờ làm việc','10:30 · Work hours'],j3:['17:05 · Hết giờ làm','17:05 · Work is over'],j4:['19:00 · Buổi tối','19:00 · Evening'],j5:['21:10 · Sắp đóng cửa','21:10 · Almost closing'],j6:['21:30 · Đóng cửa','21:30 · Closing'],
  rulesT:['Quy tắc đang thử','Rules being tested'],
  r1:['Giờ làm 9:00–17:00: mặc định là luồng công việc. Luồng cá nhân xem riêng, không trộn.','Work hours 9:00–17:00: the work stream is the default. The personal stream is viewable separately, never mixed.'],
@@ -358,51 +359,25 @@ rvBtn:['Review quý','Quarter review'],rvT:['Review quý: nhìn lại các chặ
 const t=k=>X[k][S.lang==='vi'?0:1];
 const L=a=>Array.isArray(a)?a[S.lang==='vi'?0:1]:a;
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const monthNo=i=>((11+i)%12)+1;
+const MNF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=[['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']];
+const pad2=n=>String(n).padStart(2,'0');
+const fmtShort=(d=new Date())=>`${pad2(d.getDate())}/${pad2(d.getMonth()+1)}`;
+const fmtDate=(lang=S.lang,d=new Date())=>lang==='vi'?`${WD[0][d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`:`${WD[1][d.getDay()]}, ${d.getDate()} ${MNF[d.getMonth()]} ${d.getFullYear()}`;
+const fmtWeek=(lang=S.lang,d=new Date())=>{const day=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-day);const sun=new Date(mon);sun.setDate(mon.getDate()+6);const wk=Math.ceil((d.getDate()+((new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7))/7);return lang==='vi'?`Tuần ${wk} · ${pad2(mon.getDate())}/${pad2(mon.getMonth()+1)}–${pad2(sun.getDate())}/${pad2(sun.getMonth()+1)}`:`Week ${wk} · ${mon.getDate()} ${MN[mon.getMonth()]}–${sun.getDate()} ${MN[sun.getMonth()]}`};
+const fmtMonthTitle=(lang=S.lang,d=new Date())=>lang==='vi'?`Kế hoạch tháng ${d.getMonth()+1}/${d.getFullYear()}`:`${MNF[d.getMonth()]} ${d.getFullYear()} plan`;
+const monthNo=i=>((new Date().getMonth()+i)%12)+1;
 const mName=i=>S.lang==='vi'?'T'+monthNo(i):MN[monthNo(i)-1];
-const mYear=i=>2026+Math.floor((11+i)/12);
+const mYear=i=>{const d=new Date();return d.getFullYear()+Math.floor((d.getMonth()+i)/12)};
 
 /* ---------- data ---------- */
 const STAGES=[
- {id:'w1',s:'work',n:['Báo cáo cuối năm','Year-end report'],m0:0,m1:1,pct:60,
-  ms:[{t:['Nộp bản nháp','Submit the draft'],m:0,d:false},{t:['Chốt bản cuối','Final version'],m:1,d:false}],
-  hist:[{w:'07/12',p:30,n:['Đã gom xong số liệu.','Numbers collected.']},{w:'12/12',p:60,n:['Phần tóm tắt đã có khung.','The summary has an outline.']}]},
- {id:'w2',s:'work',n:['Quy trình làm việc mới','New workflow'],m0:2,m1:6,pct:0,ms:[{t:['Thử quy trình với cả nhóm','Trial the workflow with the team'],m:4,d:false}],hist:[]},
- {id:'w3',s:'work',n:['Đánh giá giữa năm','Mid-year review'],m0:7,m1:8,pct:0,ms:[],hist:[]},
- {id:'w4',s:'work',n:['Dự án tối ưu chi phí','Cost-saving project'],m0:9,m1:11,pct:0,ms:[{t:['Báo cáo kết quả','Results report'],m:11,d:false}],hist:[]},
- {id:'p1',s:'me',n:['Tiếng Anh giao tiếp','Conversational English'],m0:0,m1:3,pct:35,
-  ms:[{t:['Đăng ký lớp','Class signed up'],m:0,d:true},{t:['Bài kiểm tra trình độ','Level test'],m:0,d:false}],
-  hist:[{w:'10/12',p:35,n:['Đã vào lớp học thử.','Joined a trial class.']}]},
- {id:'p0',s:'me',n:['Đi bộ buổi tối','Evening walks'],m0:0,m1:2,pct:50,ms:[],hist:[]},
- {id:'p2',s:'me',n:['Blog nhỏ','Small blog'],m0:4,m1:7,pct:0,ms:[{t:['Bài viết đầu tiên','First post'],m:5,d:false}],hist:[]},
- {id:'p3',s:'me',n:['Chuyến đi gia đình','Family trip'],m0:6,m1:8,pct:0,ms:[],hist:[]}
+ {id:'w1',s:'work',n:['Chặng đầu tiên','First stage'],m0:0,m1:2,pct:0,ms:[],hist:[]},
+ {id:'p1',s:'me',n:['Chặng đầu tiên','First stage'],m0:0,m1:2,pct:0,ms:[],hist:[]}
 ];
-const TASKS=[
- {id:'t1',s:'work',st:'w1',n:['Gom số liệu quý 4','Collect Q4 numbers'],wk:1,done:true},
- {id:'t2',s:'work',st:'w1',n:['Viết phần tóm tắt điều hành','Write the executive summary'],wk:3,today:true},
- {id:'t3',s:'work',st:'w1',n:['Gửi bản nháp cho trưởng nhóm','Send the draft to the team lead'],wk:3},
- {id:'t7',s:'work',st:'w1',n:['Họp đồng bộ đầu tuần','Weekly sync meeting'],wk:3},
- {id:'t4',s:'work',st:'w1',n:['Chỉnh theo góp ý','Revise from feedback'],wk:4},
- {id:'t5',s:'work',st:'w1',n:['Chốt và nộp bản cuối','Finalise and submit'],wk:5},
- {id:'t6',s:'work',st:'w2',n:['Liệt kê các bước hiện tại','List the current steps'],wk:null},
- {id:'u1',s:'work',st:null,urgent:true,n:['Trả lời email của khách hàng','Reply to the client email'],wk:3,today:true},
- {id:'t8',s:'me',st:'p1',n:['Đăng ký lớp tiếng Anh','Sign up for the English class'],wk:1,done:true},
- {id:'t9',s:'me',st:'p1',n:['Nghe podcast 15 phút','Listen to a 15-minute podcast'],wk:3,today:true},
- {id:'t10',s:'me',st:'p1',n:['Ôn 20 từ mới','Review 20 new words'],wk:3},
- {id:'t11',s:'me',st:'p1',n:['Nói chuyện thử với một người bạn','Practise talking with a friend'],wk:4},
- {id:'t12',s:'me',st:'p1',n:['Làm bài kiểm tra trình độ','Take a level test'],wk:5},
- {id:'t13',s:'me',st:'p0',n:['Đi bộ 20 phút sau bữa tối','A 20-minute walk after dinner'],wk:3,today:true},
- {id:'t14',s:'me',st:'p0',n:['Chọn tuyến đường yêu thích','Pick a favourite route'],wk:2,done:true},
- {id:'t15',s:'me',st:'p2',n:['Nghĩ ba chủ đề muốn viết','Think of three topics to write about'],wk:null}
-];
-const WORRIES=[
- {id:'q1',n:['Lỡ bản nháp bị chê thì sao?','What if the draft gets criticised?'],slot:'eve'},
- {id:'q2',n:['Chưa biết năm sau có đủ sức không.','Not sure I will have the energy next year.'],slot:'sun'}
-];
-S.diary=[
- {d:['Chủ nhật 13/12','Sunday 13 Dec'],feel:'ok',did:['Đi dạo 20 phút, gọi điện cho mẹ.','Walked for 20 minutes, called mum.'],rel:['Nỗi lo về buổi họp thứ Hai.','The worry about Monday\'s meeting.']},
- {d:['Thứ Bảy 12/12','Saturday 12 Dec'],feel:'light',did:['Ngủ nướng và nấu món mình thích.','Slept in and cooked something I love.'],rel:['','']}
-];
+const TASKS=[];
+const WORRIES=[];
+S.diary=[];
 const SLOTS={eve:'slEve',sun:'slSun',mon:'slMon'};
 
 /* ---------- helpers ---------- */
@@ -412,7 +387,7 @@ const hhmm=()=>{const m=Math.floor(T/60);return String(Math.floor(m/60)).padStar
 const stagesOf=s=>STAGES.filter(x=>x.s===s).sort((a,b)=>a.m0-b.m0);
 const stOf=id=>STAGES.find(x=>x.id===id);
 const tasksOf=s=>TASKS.filter(x=>x.s===s);
-function curStage(s){const l=stagesOf(s);const a=l.find(x=>x.m0<=0&&x.m1>=0&&x.pct<100)||l[0];return {st:a,i:l.indexOf(a)+1,n:l.length}}
+function curStage(s){const l=stagesOf(s);const a=l.find(x=>x.m0<=0&&x.m1>=0&&x.pct<100)||l[0]||{n:['—','—']};return {st:a,i:l.length?l.indexOf(a)+1:0,n:l.length}}
 const sname=s=>t(s==='work'?'sWork':'sMe');
 const effTheme=()=>S.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 const focusId=id=>setTimeout(()=>{const e=$(id);if(e)e.focus()},0);
@@ -423,7 +398,7 @@ const IC={
  moon:'<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/>',
  cloud:'<path d="M7 18a4 4 0 01-.5-8A5.500 5.500 0 0117 8.500 4.300 4.300 0 0117 18z"/>',
  book:'<path d="M5 4h13v16H7a2 2 0 01-2-2zM9 4v16"/>',
- flask:'<path d="M10 3v6l-5 10a1.500 1.500 0 001.400 2h11.200a1.500 1.500 0 001.400-2L14 9V3M9 3h6M8 15h8"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
  case:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18"/>',
  sprout:'<path d="M12 21v-9M12 12C12 8 9 6 5 6c0 4 2 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
  check:'<path d="M4 13l5 5L20 6"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>',
@@ -483,7 +458,7 @@ function renderBanner(){
 function renderRail(){
  $('rail').innerHTML=`<button data-act="drawer" data-v="quick">${ic('cloud')}${t('rQuick')}</button>
  <button data-act="drawer" data-v="diary">${ic('book')}${t('rDiary')}</button>
- <button class="push" data-act="drawer" data-v="lab">${ic('flask')}${t('rLab')}</button>`;
+ <button class="push" data-act="drawer" data-v="lab">${ic('gear')}${t('rLab')}</button>`;
 }
 const greetKey=()=>{const m=T/60;return m<660?'gm':m<840?'gn':m<1080?'ga':'ge'};
 
@@ -495,7 +470,7 @@ function viewToday(){
  const mine=TASKS.filter(x=>x.s===c&&x.today).sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0));
  const pool=TASKS.filter(x=>x.s===c&&x.wk===3&&!x.today&&!x.done&&!x.urgent);
  const line=S.ci.tone?t({calm:'lCalm',steady:'lSteady',gentle:'lGentle'}[S.ci.tone]):t('ciHint');
- return `<div class="stage"><div class="card greet s-${c}">${mascot('happy')}<div><h2 class="big">${t(greetKey())}, ${esc(D.name||S.name)}</h2><p class="hint">${t('date')} · ${t('weekLbl')}</p></div>
+ return `<div class="stage"><div class="card greet s-${c}">${mascot('happy')}<div><h2 class="big">${t(greetKey())}, ${esc(D.name||S.name||(S.lang==='vi'?'bạn':'friend'))}</h2><p class="hint">${fmtDate()} · ${fmtWeek()}</p></div>
   <p class="softnote">${line}</p></div>
  <div class="cols s-${c}">
   <section class="card"><div class="sh"><h2>${t('today')}</h2></div>
@@ -510,7 +485,7 @@ function viewCheckin(){
  if(C.breath)return `<div class="stage narrow">${mascot('calm')}<div class="orbw"><div class="orb"></div><span class="ol a">${t('breathIn')}</span><span class="ol b">${t('breathOrb')}</span></div><p class="hint">${t('breathTx')}</p><button class="primary" data-act="breath">${t('breathStop')}</button></div>`;
  const moods=[['light','mLight'],['ok','mOk'],['heavy','mHeavy']];
  return `<div class="stage narrow">${mascot('happy')}
- <div><h1>${t(greetKey())}, ${esc(D.name||S.name)}</h1><p class="hint" style="margin-top:2px">${t('date')} · ${t('ciHint')}</p></div>
+ <div><h1>${t(greetKey())}, ${esc(D.name||S.name||(S.lang==='vi'?'bạn':'friend'))}</h1><p class="hint" style="margin-top:2px">${fmtDate()} · ${t('ciHint')}</p></div>
  <h2>${t('q1')}</h2>
  <div class="tiles">${moods.map(([k,l])=>`<button class="tile" data-act="mood" data-v="${k}" aria-pressed="${C.mood===k}">${face(k)}<span>${t(l)}</span></button>`).join('')}</div>
  <h2>${t('q2')}</h2>
@@ -574,7 +549,7 @@ const stCard=(st,c,now,style)=>`<div class="tn ${now?'now':''} s-${c}" style="${
  ${st.ms.length?`<ul class="stones">${[...st.ms].sort((p,q)=>p.m-q.m).map(x=>`<li class="stone ${x.d?'d':''}">${x.d?ic('check'):'<i></i>'}<span>${esc(L(x.t))} · ${x.m<=0?t('yNow'):mName(x.m)}</span></li>`).join('')}</ul>`:''}</div>`;
 function viewMonth(){
  const c=cur(),sts=stagesOf(c).filter(x=>x.m0<=0&&x.m1>=0&&!x.closed&&!x.rest);
- return `<div class="stage"><div class="sh" style="margin:0"><div><h2 class="big">${t('mTitle')}</h2><p class="hint">${t('mSub')}</p></div><button class="small" data-act="planOpen">${ic('flag')} ${t('plBtn')}</button></div>
+ return `<div class="stage"><div class="sh" style="margin:0"><div><h2 class="big">${fmtMonthTitle()}</h2><p class="hint">${t('mSub')}</p></div><button class="small" data-act="planOpen">${ic('flag')} ${t('plBtn')}</button></div>
  ${sts.length?`<div class="tl1"><div class="mh now"><i></i><span>${mName(0)} ${mYear(0)} · ${t('yNow')}</span></div><div class="stack">${sts.map(st=>{const n=TASKS.filter(x=>x.st===st.id&&!x.done).length;return stCard(st,c,true).replace(/<\/div>$/,`${n?`<span class="hint">${n} ${t('mPile')}</span>`:''}</div>`)}).join('')}</div></div>`:`<div class="empty">${t('mEmpty')}</div>`}</div>`;
 }
 function viewStage(){
@@ -632,18 +607,16 @@ function renderDrawer(){
   d.innerHTML=head(t('dT'))+(S.diary.length?S.diary.map(e=>`<div class="dayrow"><b>${esc(L(e.d))}</b><span class="tag" style="justify-self:start">${t({light:'fLight',ok:'fOk',heavy:'fHeavy'}[e.feel]||'fOk')}${e.relief?' · '+t({yes:'rYes',some:'rSome',no:'rNo'}[e.relief]):''}</span>
    <span>${esc(L(e.did))}</span>${L(e.rel)?`<span class="hint">${t('dLet')}: ${esc(L(e.rel))}</span>`:''}</div>`).join(''):`<div class="empty">${t('dEmpty')}</div>`);
  }else{
-  const J=[['j1',8*3600+45*60,'checkin'],['j2',10*3600+30*60,'day'],['j3',17*3600+5*60,'day'],['j4',19*3600,'day'],['j5',21*3600+10*60,'close'],['j6',21*3600+29*60+50,'close']];
-  d.innerHTML=head(t('lT'))+`<p class="hint">${t('lNow')}: <b id="lnow">${hhmm()}</b></p>
-  <div class="chips">${J.map(([l,s,st])=>`<button data-act="jump" data-s="${s}" data-st="${st}">${t(l)}</button>`).join('')}</div>
-  <div class="chips"><button data-act="lean" aria-pressed="${!!S.lean}">${t('leanT')}</button><button data-act="theme">${t('rTheme')}</button>${G.tok?`<button data-act="gout">${t('gOut')}</button>`:''}<button data-act="clearDemo">${t('clrDemo')}</button><button data-act="lang">VI / EN</button></div>
-  <h3>${t('rulesT')}</h3>${['r1','r2','r3','r4','r5'].map(r=>`<div class="rule">${ic('check')}<span>${t(r)}</span></div>`).join('')}`;
+  d.innerHTML=head(t('lT'))
+  +`<div><label class="lb" for="sname">${t('lgName')}</label><div class="addrow" style="margin:0"><input type="text" id="sname" data-bind="name" data-enter="saveName" value="${esc(D.name)}"><button data-act="saveName">${t('plSave')}</button></div></div>`
+  +`<div class="chips"><button data-act="lean" aria-pressed="${!!S.lean}">${t('leanT')}</button><button data-act="theme">${t('rTheme')}</button><button data-act="lang">VI / EN</button>${G.tok?`<button data-act="gout">${t('gOut')}</button>`:''}</div>`;
  }
 }
 function renderOver(){
  const o=$('over');
  if(!S.in){o.innerHTML='';return}
  if(zone()==='close'){
-  o.innerHTML=`<div class="sleep"><div>${mascot('sleepy')}<h1>${t('sleepT')}</h1><p>${t('sleepTx')}</p>${graceUsed?'':`<button class="quiet" data-act="more2">${t('sleepMore')}</button>`}<button class="quiet" data-act="jump" data-s="${8*3600+45*60}" data-st="checkin">${t('sleepBack')}</button></div></div>`;
+  o.innerHTML=`<div class="sleep"><div>${mascot('sleepy')}<h1>${t('sleepT')}</h1><p>${t('sleepTx')}</p>${graceUsed?'':`<button class="quiet" data-act="more2">${t('sleepMore')}</button>`}</div></div>`;
  }else o.innerHTML='';
 }
 function renderLogin(){
@@ -706,7 +679,7 @@ const ACT={
  qrAdj:()=>{const st=stOf(S.sel);let a=+$('qa').value,b=+$('qb').value;if(b<a)[a,b]=[b,a];st.m0=a;st.m1=b;st.rv='go';render()},
  addStone:()=>{const v=D.pms.trim(),sel=$('pst'),st=sel&&stOf(sel.value);if(!v||!st)return;st.ms.push({t:[v,v],m:0,d:false});D.pms='';render();focusId('pms')},
  planWk:e=>{TASKS.find(y=>y.id===e.dataset.id).wk=e.dataset.v==='null'?null:+e.dataset.v;render()},
- planNote:()=>{const v=D.pn.trim();if(!v)return;S.pnotes.unshift({d:'14/12',t:v});D.pn='';render();focusId('pn')},
+ planNote:()=>{const v=D.pn.trim();if(!v)return;S.pnotes.unshift({d:fmtShort(),t:v});D.pn='';render();focusId('pn')},
  gsign:()=>signIn(),
  gsync:()=>{if(G.tok&&Date.now()<G.exp)pushDrive();else signIn()},
  gout:()=>{try{google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.fid=null;G.known=false;G.state='local';try{sessionStorage.removeItem('mam.g');sessionStorage.removeItem(LS)}catch(e){}S.in=false;render()},
@@ -717,7 +690,7 @@ const ACT={
  feel:e=>{S.eod.feel=e.dataset.v;render()},
  float:()=>{const v=D.rel.trim();if(!v)return;const b=document.createElement('div');b.className='bubble';b.textContent=v;$('floats').appendChild(b);setTimeout(()=>b.remove(),3300);S.released++;S.eod.lastRel=v;D.rel='';render()},
  parkRel:()=>{const v=D.rel.trim();if(!v)return;WORRIES.unshift({id:nid('q'),n:[v,v],slot:'eve'});D.rel='';render()},
- closeDay:()=>{const rel=S.eod.lastRel||'';S.diary.unshift({d:[X.date[0],X.date[1]],feel:S.eod.feel||'ok',relief:S.eod.relief||null,did:[D.did||'—',D.did||'—'],rel:[rel,rel]});D.did='';S.eod.closed=true;S.eod.lastRel='';S.eod.relief=null;render()},
+ closeDay:()=>{const rel=S.eod.lastRel||'';S.diary.unshift({d:[fmtDate('vi'),fmtDate('en')],feel:S.eod.feel||'ok',relief:S.eod.relief||null,did:[D.did||'—',D.did||'—'],rel:[rel,rel]});D.did='';S.eod.closed=true;S.eod.lastRel='';S.eod.relief=null;render()},
  reopen:()=>{S.eod.closed=false;render()},
  sel:e=>{S.sel=e.dataset.id;S.stageView=true;render();$('main').scrollTop=0},
  stBack:()=>{S.stageView=false;render()},
@@ -730,11 +703,12 @@ const ACT={
  rvSave:e=>{ACT.rvKeep();const id=e.dataset.id,st=stOf(id),v=((S.rvt||{})[id]||'').trim(),k=(S.rv||{})[id];if(!v&&!k)return;st.hist.push({w:'Q'+Math.ceil(monthNo(0)/3),n:[v||'–',v||'–']});if(k)st.status=k;st.rvDone=true;S.rvt[id]='';render()},
  toPlan:()=>{S.drawer=null;S.stageView=false;S.tab='month';render()},
  msTog:e=>{const m=stOf(S.sel).ms[+e.dataset.i];m.d=!m.d;render()},
- saveNote:()=>{const v=D.note.trim();if(!v)return;stOf(S.sel).hist.push({w:'14/12',n:[v,v]});D.note='';render();focusId('note')},
+ saveNote:()=>{const v=D.note.trim();if(!v)return;stOf(S.sel).hist.push({w:fmtShort(),n:[v,v]});D.note='';render();focusId('note')},
  addSub:()=>{const v=D.sub.trim();if(!v)return;const st=stOf(S.sel);TASKS.push({id:nid('t'),s:st.s,st:st.id,n:[v,v],wk:null});D.sub='';render();focusId('sub')},
  toWeek:e=>{TASKS.find(y=>y.id===e.dataset.id).wk=3;render()},
  drawer:e=>{S.drawer=e.dataset.v;render()},
  shut:()=>{S.drawer=null;render()},
+ saveName:()=>{D.name=D.name.trim();render()},
  theme:()=>{S.theme=effTheme()==='dark'?'light':'dark';render()},
  jump:e=>{graceUntil=0;graceUsed=false;T=+e.dataset.s;S.step=e.dataset.st;S.pick=null;if(e.dataset.st==='checkin'){S.ci={mood:null,tone:null,breath:false};S.eod.closed=false}else{if(!S.ci.tone)S.ci.tone='calm'}lastZone=zone();S.drawer=null;render()}
 };
@@ -749,17 +723,17 @@ document.addEventListener('keydown',ev=>{
  if(ev.key.toLowerCase()==='j'){S.drawer='diary';render()}
 });
 
-/* clock: 1 simulated second per real second; full render only when the zone changes */
-setInterval(()=>{T=(T+1)%86400;const z=zone();
+/* clock: real local time; full render only when the zone changes */
+setInterval(()=>{T=nowSec();const z=zone();
  if(z!==lastZone){lastZone=z;S.pick=null;render();return}
  const c=$('clock');if(c)c.textContent=hhmm();const n=$('lnow');if(n)n.textContent=hhmm()},1000);
 /* ---------- storage: session cache + Google Drive (hidden app folder) ---------- */
 const GOOGLE_CLIENT_ID='865761615388-jkvt1781gv0d3re3885m4odhchd3eat2.apps.googleusercontent.com';
 const ALLOWED_HASHES=new Set([
- '19f87beac8c906dfb5c646535781bbce257914e0d5eb647cf3ecc0e94562a550'
+ '19f87beac8c906dfb5c646535781bbce257914e0d5eb647cf3ecc0e94562a550', "d306ff00186d6ad425a2cc9240d1f4a62325517c32022cee72e7147952f7d2d5"
 ]);
 const gOK=!/DAN_CLIENT/.test(GOOGLE_CLIENT_ID);
-const LS='mam.data.v1',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
+const LS='mam.data.v1',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
 const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false,deny:''};
 const snap=()=>({v:1,at:G.at,STAGES,TASKS,WORRIES,diary:S.diary,pnotes:S.pnotes,released:S.released,uid,lang:S.lang,theme:S.theme,lean:S.lean,name:D.name});
 const sig=()=>JSON.stringify({...snap(),at:0});
@@ -777,13 +751,14 @@ async function pushDrive(){if(!G.tok)return;const body=JSON.stringify(snap());tr
  G.state='saved'}catch(e){if(G.state!=='auth')G.state='error'}paintSync()}
 async function pullDrive(){G.state='saving';paintSync();try{G.fid=await findFile();if(G.fid){const r=await dfetch('https://www.googleapis.com/drive/v3/files/'+G.fid+'?alt=media');const d=await r.json();if((d.at||0)>(G.at||0)){apply(d);G.at=d.at;G.last=sig();lsSet(JSON.stringify(snap()));G.state='saved'}else await pushDrive()}else await pushDrive()}catch(e){if(G.state!=='auth')G.state='error'}paintSync();render()}
 async function sha256(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str.trim().toLowerCase()));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function checkAllowed(tok){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return false;const info=await r.json();return ALLOWED_HASHES.has(await sha256(info.email||''))}catch(e){return false}}
+async function checkAllowed(tok){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return {ok:false};const info=await r.json();const ok=ALLOWED_HASHES.has(await sha256(info.email||''));return {ok,name:info.given_name||info.name||''}}catch(e){return {ok:false}}}
 function signIn(){if(!gOK||!(window.google&&google.accounts)){G.state='error';paintSync();return}
  G.deny='';
  if(!G.tc)G.tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SC,callback:async r=>{
   if(r.error){G.state='auth';paintSync();return}
-  const ok=await checkAllowed(r.access_token);
-  if(!ok){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(e){}G.tok=null;G.state='local';G.deny=S.lang==='vi'?'Tài khoản này chưa có quyền truy cập.':'This account is not allowed.';render();return}
+  const res=await checkAllowed(r.access_token);
+  if(!res.ok){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(e){}G.tok=null;G.state='local';G.deny=S.lang==='vi'?'Tài khoản này chưa có quyền truy cập.':'This account is not allowed.';render();return}
+  if(!D.name&&res.name)D.name=res.name;
   G.tok=r.access_token;G.exp=Date.now()+(r.expires_in-60)*1000;G.known=true;try{sessionStorage.setItem('mam.g','1')}catch(e){}S.in=true;pullDrive()
  },error_callback:()=>{G.state='auth';paintSync()}});
  G.tc.requestAccessToken(G.known?{prompt:''}:{prompt:'select_account'})}

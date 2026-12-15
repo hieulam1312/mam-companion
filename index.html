@@ -753,7 +753,7 @@ setInterval(()=>{T=(T+1)%86400;const z=zone();
  if(z!==lastZone){lastZone=z;S.pick=null;render();return}
  const c=$('clock');if(c)c.textContent=hhmm();const n=$('lnow');if(n)n.textContent=hhmm()},1000);
 /* ---------- storage: local cache + Google Drive (hidden app folder) ---------- */
-const GOOGLE_CLIENT_ID='865761615388-jkvt1781gv0d3re3885m4odhchd3eat2.apps.googleusercontent.comm';
+const GOOGLE_CLIENT_ID='865761615388-jkvt1781gv0d3re3885m4odhchd3eat2.apps.googleusercontent.com';
 const gOK=!/DÁN_CLIENT/.test(GOOGLE_CLIENT_ID);
 const LS='mam.data.v1',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata';
 const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false};

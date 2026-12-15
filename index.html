@@ -836,11 +836,10 @@ function renderLogin(){
  return `<div class="login"><div style="width:min(420px,100%);display:grid;gap:14px;text-align:center;justify-items:center">
  <div style="display:grid;gap:6px;justify-items:center">${mascot('happy')}<h1>${t('lgTitle')}</h1><p class="hint">${t('lgSub')}</p></div>
  <div class="card" style="text-align:center">
- <button type="button" class="google-login" data-act="gsign" ${gOK?'':'disabled aria-describedby="google-config"'}><svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;stroke:none"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.6-4.9l-6.7-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7v-5.3H5.7a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12.1c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.7 15.2l6.9 5.3C14.2 15.7 18.7 12.1 24 12.1z"/></svg>${S.lang==='vi'?'Đăng nhập bằng Google':'Sign in with Google'}</button>
+ <button type="button" class="google-login" data-act="gsign" ${!gOK?'disabled aria-describedby="google-config"':G.busy?'disabled aria-busy="true"':''}><svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;stroke:none"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.6-4.9l-6.7-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7v-5.3H5.7a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12.1c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.7 15.2l6.9 5.3C14.2 15.7 18.7 12.1 24 12.1z"/></svg>${G.busy?(S.lang==='vi'?'Đang xác thực…':'Signing in…'):(S.lang==='vi'?'Đăng nhập bằng Google':'Login with Google')}</button>
  ${!gOK?`<p id="google-config" class="hint">${S.lang==='vi'?'Google chưa được cấu hình. Cần Client ID và danh sách tài khoản được phép.':'Google is not configured. A client ID and allowed accounts are required.'}</p>`:`<p class="hint">${S.lang==='vi'?'Dữ liệu đồng bộ vào Google Drive của bạn.':'Your data syncs to your Google Drive.'}</p>`}
- <div class="gsep">${t('lgOr')}</div>
  ${G.deny?`<p class="hint" style="color:var(--rose-ink)">${esc(G.deny)}</p>`:''}
- <label class="lb" for="demoName">${t('lgName')}</label><input id="demoName" type="text" data-bind="name" value="${esc(D.name)}"><button class="primary" data-act="demoEnter">${S.lang==='vi'?'Vào bản demo':'Open demo'}</button><p class="hint">${t('lgDemo')}</p></div>
+ </div>
  <button type="button" class="lang" data-act="lang">${S.lang==='vi'?'VI · en':'vi · EN'}</button></div></div>`;
 }
 
@@ -855,7 +854,7 @@ function render(){
  document.documentElement.lang=S.lang;
  if(S.theme)document.documentElement.dataset.theme=S.theme;
  $('login').hidden=S.in;$('app').hidden=!S.in;if(S.in)$('login').innerHTML='';
- if(!S.in){$('scrim').hidden=true;$('drawer').hidden=true;$('drawer').innerHTML='';$('over').innerHTML='';$('floats').innerHTML='';$('main').innerHTML='';$('login').innerHTML=renderLogin();return}
+ if(!S.in){for(const id of ['bar','tabs','banner','rail'])$(id).innerHTML='';$('scrim').hidden=true;$('drawer').hidden=true;$('drawer').innerHTML='';$('over').innerHTML='';$('floats').innerHTML='';$('main').innerHTML='';$('login').innerHTML=renderLogin();return}
  renderHeader();renderTabs();renderBanner();renderRail();
  const V=(S.stageView&&S.sel&&stOf(S.sel))?viewStage:(S.ns&&S.tab==='year')?viewNS:(S.plan&&S.tab==='month')?viewPlan:{today:viewToday,tree:viewTree,urgent:viewUrgent,month:viewMonth,year:viewYear}[S.tab];
  const m=$('main'),st=m.scrollTop;
@@ -881,7 +880,6 @@ const ACT={
  stream:e=>{if(zone()!=='work'&&e.dataset.v==='work')return;S.pick=e.dataset.v==='me'?'me':null;render()},
  mood:e=>{S.ci.mood=e.dataset.v;render()},tone:e=>{S.ci.tone=e.dataset.v;render()},
  foxHi:()=>{S.ci.foxHi=!S.ci.foxHi;render();document.querySelector('.fox-btn')?.focus({preventScroll:true})},
- demoEnter:()=>{const name=D.name.trim()||'An';apply(JSON.parse(DEMO));const c=lsGet();if(c)apply(c);D.name=name;G.at=c?.at||0;G.last=sig();enterJourney();S.in=true;render()},
  jStage:e=>{S.sel=e.dataset.id;S.tab='year';S.stageView=true;render();$('main').scrollTop=0},
  jAddStage:()=>{S.tab='year';S.ns=true;render();focusId('nsName')},
  breath:()=>{S.ci.breath=!S.ci.breath;render()},
@@ -903,7 +901,7 @@ const ACT={
  planNote:()=>{const v=D.pn.trim();if(!v)return;S.pnotes.unshift({d:fmtShort(),t:v});D.pn='';render();focusId('pn')},
  gsign:()=>signIn(),
  gsync:()=>{if(G.tok&&Date.now()<G.exp)pushDrive();else signIn()},
- gout:()=>{clearTimeout(G.timer);try{if(G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.fid=null;G.known=false;G.state='local';G.at=0;G.deny='';apply(JSON.parse(DEMO));G.last=sig();enterJourney();S.in=false;render()},
+ gout:()=>{clearTimeout(G.timer);try{if(G.tok)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.fid=null;G.known=false;G.sub=null;G.busy=false;G.state='local';G.at=0;G.deny='';Object.assign(D,EMPTY_D,{name:''});apply(JSON.parse(EMPTY));S.eod={feel:null,closed:false};S.rv={};S.rvt={};G.last=sig();enterJourney();S.in=false;render()},
  clearDemo:()=>{if(!confirm(t('clrAsk')))return;const mk=(p,st)=>({id:nid(p),s:st,n:[t('chStage'),t('chStage')],m0:0,m1:2,pct:0,ms:[],hist:[]});STAGES.length=0;STAGES.push(mk('w','work'),mk('p','me'));TASKS.length=0;WORRIES.length=0;S.diary=[];S.pnotes=[];S.sel=STAGES[1].id;S.stageView=false;render()},
  more2:()=>{graceUsed=true;graceUntil=T+120;S.step='close';S.eod.closed=false;lastZone=zone();render()},
  relief:e=>{S.eod.relief=e.dataset.v;render()},
@@ -934,7 +932,7 @@ const ACT={
  theme:()=>{S.theme=effTheme()==='dark'?'light':'dark';render()},
  jump:e=>{graceUntil=0;graceUsed=false;T=+e.dataset.s;S.step=e.dataset.st;S.pick=null;if(e.dataset.st==='checkin'){S.ci={mood:null,tone:null,breath:false,foxHi:false};S.eod.closed=false}else{if(!S.ci.tone)S.ci.tone='calm'}lastZone=zone();S.drawer=null;render()}
 };
-document.addEventListener('click',ev=>{const e=ev.target.closest('[data-act]');if(!e||e.disabled)return;if(e.id==='scrim'&&ev.target!==e)return;const f=ACT[e.dataset.act];if(f)f(e)});
+document.addEventListener('click',ev=>{const e=ev.target.closest('[data-act]');if(!e||e.disabled)return;if(!S.in&&!['gsign','lang'].includes(e.dataset.act))return;if(e.id==='scrim'&&ev.target!==e)return;const f=ACT[e.dataset.act];if(f)f(e)});
 document.addEventListener('input',ev=>{const b=ev.target.dataset&&ev.target.dataset.bind;if(!b)return;D[b]=ev.target.value;});
 document.addEventListener('keydown',ev=>{
  const el=ev.target,typing=/INPUT|TEXTAREA|SELECT/.test(el.tagName);
@@ -956,15 +954,16 @@ const ALLOWED_HASHES=new Set([
 ]);
 const gOK=/^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID)&&[...ALLOWED_HASHES].some(h=>/^[a-f0-9]{64}$/.test(h));
 const LS='mam.demo.v2',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
-const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false,deny:''};
-const DEMO=JSON.stringify({STAGES,TASKS,WORRIES,diary:[],pnotes:[],name:'An',theme:'light',lang:'vi',lean:true});
+const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false,deny:'',busy:false,sub:null};
+const EMPTY=JSON.stringify({STAGES:[],TASKS:[],WORRIES:[],diary:[],pnotes:[],name:'',theme:'light',lang:'vi',lean:true});
+const EMPTY_D={...D};
 const snap=()=>({v:1,at:G.at,STAGES,TASKS,WORRIES,diary:S.diary,pnotes:S.pnotes,released:S.released,uid,lang:S.lang,theme:S.theme,lean:S.lean,name:D.name});
 const sig=()=>JSON.stringify({...snap(),at:0});
-function apply(d){const rp=(a,b)=>{a.length=0;a.push(...(b||[]))};rp(STAGES,d.STAGES);rp(TASKS,d.TASKS);rp(WORRIES,d.WORRIES);S.diary=d.diary||[];S.pnotes=d.pnotes||[];S.released=d.released||0;uid=Math.max(uid,d.uid||0);if(d.lang)S.lang=d.lang;S.theme=d.theme||'dark';if(typeof d.lean==='boolean')S.lean=d.lean;if(d.name)D.name=d.name;S.pick=null;if(!STAGES.length)STAGES.push({id:nid('p'),s:'me',n:['Chặng đầu tiên','First stage'],m0:0,m1:2,pct:0,ms:[],hist:[]});if(!STAGES.some(x=>x.id===S.sel))S.sel=STAGES[0].id}
+function apply(d){const rp=(a,b)=>{a.length=0;a.push(...(b||[]))};rp(STAGES,d.STAGES);rp(TASKS,d.TASKS);rp(WORRIES,d.WORRIES);S.diary=d.diary||[];S.pnotes=d.pnotes||[];S.released=d.released||0;uid=Math.max(uid,d.uid||0);if(d.lang)S.lang=d.lang;S.theme=d.theme||'dark';if(typeof d.lean==='boolean')S.lean=d.lean;if(typeof d.name==='string')D.name=d.name;S.pick=null;if(!STAGES.length)STAGES.push({id:nid('p'),s:'me',n:['Chặng đầu tiên','First stage'],m0:0,m1:2,pct:0,ms:[],hist:[]});if(!STAGES.some(x=>x.id===S.sel))S.sel=STAGES[0].id}
 const lsGet=()=>{try{return JSON.parse(sessionStorage.getItem(LS)||'null')}catch(e){return null}};
 const lsSet=j=>{try{sessionStorage.setItem(LS,j)}catch(e){}};
 function paintSync(){const e=$('gchip');if(!e)return;e.textContent=t({local:'gLocal',saving:'gSaving',saved:'gSaved',auth:'gAuth',error:'gErr'}[G.state]||'gLocal');e.className='chip g '+G.state}
-function persist(){if(!G.ready)return;const g=sig();if(g===G.last)return;G.last=g;G.at=Date.now();if(!G.known)lsSet(JSON.stringify(snap()));
+function persist(){if(!G.ready||!S.in||!G.known)return;const g=sig();if(g===G.last)return;G.last=g;G.at=Date.now();
  if(G.tok&&Date.now()<G.exp){G.state='saving';clearTimeout(G.timer);G.timer=setTimeout(pushDrive,2000)}else if(G.tok||G.known){G.tok=null;G.state='auth'}paintSync()}
 async function dfetch(u,o={}){const r=await fetch(u,{...o,headers:{Authorization:'Bearer '+G.tok,...(o.headers||{})}});if(r.status===401||r.status===403){G.tok=null;G.state='auth';paintSync();throw new Error('auth')}if(!r.ok)throw new Error(r.status);return r}
 async function findFile(){const r=await dfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+FN+"'"));const j=await r.json();return j.files&&j.files[0]?j.files[0].id:null}
@@ -972,23 +971,23 @@ async function pushDrive(){if(!G.tok)return;const body=JSON.stringify(snap());tr
  if(G.fid){await dfetch('https://www.googleapis.com/upload/drive/v3/files/'+G.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000})}
  else{const b='mamb',mp='--'+b+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify({name:FN,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';const r=await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});G.fid=(await r.json()).id}
  G.state='saved'}catch(e){if(G.state!=='auth')G.state='error'}paintSync()}
-async function pullDrive(){G.state='saving';paintSync();try{G.fid=await findFile();if(G.fid){const r=await dfetch('https://www.googleapis.com/drive/v3/files/'+G.fid+'?alt=media');const d=await r.json();if((d.at||0)>(G.at||0)){apply(d);G.at=d.at;G.last=sig();G.state='saved'}else await pushDrive()}else await pushDrive()}catch(e){if(G.state!=='auth')G.state='error'}paintSync();render()}
+async function pullDrive(){G.state='saving';paintSync();try{G.fid=await findFile();if(G.fid){const r=await dfetch('https://www.googleapis.com/drive/v3/files/'+G.fid+'?alt=media');const d=await r.json();if(!S.in||(d.at||0)>(G.at||0)){apply(d);G.at=d.at;G.last=sig();G.state='saved'}else await pushDrive()}else await pushDrive()}catch(e){if(G.state!=='auth')G.state='error'}paintSync();render()}
 async function sha256(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str.trim().toLowerCase()));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function checkAllowed(tok){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return {ok:false};const info=await r.json();const ok=ALLOWED_HASHES.has(await sha256(info.email||''));return {ok,name:info.given_name||info.name||''}}catch(e){return {ok:false}}}
+async function checkAllowed(tok){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return {ok:false};const info=await r.json();const ok=info.email_verified===true&&!!info.sub&&ALLOWED_HASHES.has(await sha256(info.email||''));return {ok,sub:info.sub,name:info.given_name||info.name||''}}catch(e){return {ok:false}}}
 function enterJourney(){S.tab='today';S.step='checkin';S.stageView=false;S.ns=false;S.plan=false;S.drawer=null;S.pick=null;S.ci={mood:null,tone:null,breath:false,foxHi:false};}
-function signIn(){if(!gOK||!(window.google&&google.accounts)){G.state='error';G.deny=S.lang==='vi'?'Không thể mở Google. Hãy kiểm tra cấu hình và kết nối mạng.':'Unable to open Google. Check configuration and network.';if(!S.in)render();else paintSync();return}
- G.deny='';
+function signIn(){if(G.busy)return;if(!gOK||!(window.google&&google.accounts)){G.state='error';G.deny=S.lang==='vi'?'Không thể mở Google. Hãy kiểm tra cấu hình và kết nối mạng.':'Unable to open Google. Check configuration and network.';if(!S.in)render();else paintSync();return}
+ G.deny='';G.busy=true;if(!S.in)render();
  if(!G.tc)G.tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SC,callback:async r=>{
-  if(r.error){G.state='auth';G.deny=S.lang==='vi'?'Đăng nhập chưa thành công. Bạn có thể thử lại.':'Sign-in was not completed. Please try again.';if(!S.in)render();else paintSync();return}
+  if(r.error||!r.access_token){G.busy=false;G.state='auth';G.deny=S.lang==='vi'?'Đăng nhập chưa thành công. Bạn có thể thử lại.':'Sign-in was not completed. Please try again.';if(!S.in)render();else paintSync();return}
   const res=await checkAllowed(r.access_token);
-  if(!res.ok){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(e){}G.tok=null;G.state='local';G.deny=S.lang==='vi'?'Tài khoản này chưa có quyền truy cập.':'This account is not allowed.';render();return}
+  if(!res.ok||(G.known&&G.sub!==res.sub)){G.busy=false;try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(e){}G.tok=null;G.state='local';G.deny=S.lang==='vi'?'Tài khoản này chưa có quyền truy cập.':'This account is not allowed.';render();return}
   if(!G.known){const lang=S.lang,theme=S.theme;apply({STAGES:[],TASKS:[],WORRIES:[],diary:[],pnotes:[],name:res.name||'Bạn',lang,theme,lean:true});STAGES.unshift({id:nid('w'),s:'work',n:[t('chStage'),t('chStage')],m0:0,m1:2,pct:0,ms:[],hist:[]});G.at=0;G.last=sig();G.fid=null;enterJourney();}
-  G.tok=r.access_token;G.exp=Date.now()+(r.expires_in-60)*1000;G.known=true;S.in=true;pullDrive()
- },error_callback:()=>{G.state='auth';paintSync()}});
- G.tc.requestAccessToken(G.known?{prompt:''}:{prompt:'select_account'})}
+  G.tok=r.access_token;G.exp=Date.now()+Math.max(0,(Number(r.expires_in)||3600)-60)*1000;G.known=true;G.sub=res.sub;await pullDrive();G.busy=false;if(G.state==='saved'&&G.tok){S.in=true;render()}else{G.known=false;G.sub=null;G.tok=null;G.fid=null;S.in=false;G.deny=S.lang==='vi'?'Không thể tải dữ liệu Google Drive. Vui lòng đăng nhập lại.':'Could not load Google Drive data. Please sign in again.';render()}
+ },error_callback:()=>{G.busy=false;G.state='auth';G.deny=S.lang==='vi'?'Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.':'Google sign-in could not be completed. Please try again.';if(!S.in)render();else paintSync()}});
+ try{G.tc.requestAccessToken(G.known?{prompt:''}:{prompt:'select_account'})}catch(e){G.busy=false;G.deny=S.lang==='vi'?'Không thể mở đăng nhập Google.':'Unable to open Google sign-in.';render()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.tok&&G.state==='saving'){clearTimeout(G.timer);pushDrive()}});
 // Require explicit sign-in after page reload; tokens are kept in memory only.
-{const c=lsGet();if(c){apply(c);G.at=c.at||0}G.last=sig();G.ready=true}
+{try{sessionStorage.removeItem(LS)}catch(e){}apply(JSON.parse(EMPTY));G.last=sig();G.ready=true}
 S.in=false;
 mount();lastZone=zone();render();
 </script>

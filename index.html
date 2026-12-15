@@ -647,11 +647,13 @@ function renderOver(){
  }else o.innerHTML='';
 }
 function renderLogin(){
- return `<div class="login"><form id="lgf"><div style="display:grid;gap:6px;justify-items:center">${mascot('happy')}<h1>${t('lgTitle')}</h1><p class="hint">${t('lgSub')}</p></div>
- <div class="card"><div><label class="lb" for="lname">${t('lgName')}</label><input type="text" id="lname" value="${esc(D.name)}" autocomplete="off"></div>
- <div><label class="lb" for="lpass">${t('lgPass')}</label><input type="password" id="lpass" autocomplete="off" placeholder="••••"></div>
- ${gOK?`<button type="button" class="primary" data-act="gsign">${t('lgGoogle')}</button><div class="gsep">${t('lgOr')}</div>`:`<p class="hint" style="text-align:center">${t('lgNoId')}</p>`}<button class="${gOK?'':'primary'}" type="submit">${t('lgBtn')}</button><p class="hint" style="text-align:center">${t('lgPriv')}<br>${t('lgDemo')}</p></div>
- <button type="button" class="lang" data-act="lang">${S.lang==='vi'?'VI · en':'vi · EN'}</button></form></div>`;
+ return `<div class="login"><div style="width:min(420px,100%);display:grid;gap:14px;text-align:center;justify-items:center">
+ <div style="display:grid;gap:6px;justify-items:center">${mascot('happy')}<h1>${t('lgTitle')}</h1><p class="hint">${t('lgSub')}</p></div>
+ <div class="card" style="text-align:center">
+ ${gOK?`<button type="button" class="primary" data-act="gsign">${t('lgGoogle')}</button>`:`<p class="hint">${t('lgNoId')}</p>`}
+ ${G.deny?`<p class="hint" style="color:var(--rose-ink)">${esc(G.deny)}</p>`:''}
+ <p class="hint">${t('lgPriv')}</p></div>
+ <button type="button" class="lang" data-act="lang">${S.lang==='vi'?'VI · en':'vi · EN'}</button></div></div>`;
 }
 
 /* ---------- main render ---------- */
@@ -707,7 +709,7 @@ const ACT={
  planNote:()=>{const v=D.pn.trim();if(!v)return;S.pnotes.unshift({d:'14/12',t:v});D.pn='';render();focusId('pn')},
  gsign:()=>signIn(),
  gsync:()=>{if(G.tok&&Date.now()<G.exp)pushDrive();else signIn()},
- gout:()=>{try{google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.fid=null;try{localStorage.removeItem('mam.g')}catch(e){}G.known=false;G.state='local';render()},
+ gout:()=>{try{google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.fid=null;G.known=false;G.state='local';try{sessionStorage.removeItem('mam.g');sessionStorage.removeItem(LS)}catch(e){}S.in=false;render()},
  clearDemo:()=>{if(!confirm(t('clrAsk')))return;const mk=(p,st)=>({id:nid(p),s:st,n:[t('chStage'),t('chStage')],m0:0,m1:2,pct:0,ms:[],hist:[]});STAGES.length=0;STAGES.push(mk('w','work'),mk('p','me'));TASKS.length=0;WORRIES.length=0;S.diary=[];S.pnotes=[];S.sel=STAGES[1].id;S.stageView=false;render()},
  more2:()=>{graceUsed=true;graceUntil=T+120;S.step='close';S.eod.closed=false;lastZone=zone();render()},
  relief:e=>{S.eod.relief=e.dataset.v;render()},
@@ -746,22 +748,24 @@ document.addEventListener('keydown',ev=>{
  if(ev.key.toLowerCase()==='n'){ev.preventDefault();S.drawer='quick';render()}
  if(ev.key.toLowerCase()==='j'){S.drawer='diary';render()}
 });
-document.addEventListener('submit',ev=>{if(ev.target.id==='lgf'){ev.preventDefault();D.name=$('lname').value.trim()||'An';S.in=true;render()}});
 
 /* clock: 1 simulated second per real second; full render only when the zone changes */
 setInterval(()=>{T=(T+1)%86400;const z=zone();
  if(z!==lastZone){lastZone=z;S.pick=null;render();return}
  const c=$('clock');if(c)c.textContent=hhmm();const n=$('lnow');if(n)n.textContent=hhmm()},1000);
-/* ---------- storage: local cache + Google Drive (hidden app folder) ---------- */
+/* ---------- storage: session cache + Google Drive (hidden app folder) ---------- */
 const GOOGLE_CLIENT_ID='865761615388-jkvt1781gv0d3re3885m4odhchd3eat2.apps.googleusercontent.com';
-const gOK=!/DÁN_CLIENT/.test(GOOGLE_CLIENT_ID);
-const LS='mam.data.v1',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata';
-const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false};
+const ALLOWED_HASHES=new Set([
+ '19f87beac8c906dfb5c646535781bbce257914e0d5eb647cf3ecc0e94562a550'
+]);
+const gOK=!/DAN_CLIENT/.test(GOOGLE_CLIENT_ID);
+const LS='mam.data.v1',FN='mam-data.json',SC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
+const G={tok:null,exp:0,fid:null,state:'local',last:'',at:0,timer:null,tc:null,ready:false,known:false,deny:''};
 const snap=()=>({v:1,at:G.at,STAGES,TASKS,WORRIES,diary:S.diary,pnotes:S.pnotes,released:S.released,uid,lang:S.lang,theme:S.theme,lean:S.lean,name:D.name});
 const sig=()=>JSON.stringify({...snap(),at:0});
 function apply(d){const rp=(a,b)=>{a.length=0;a.push(...(b||[]))};rp(STAGES,d.STAGES);rp(TASKS,d.TASKS);rp(WORRIES,d.WORRIES);S.diary=d.diary||[];S.pnotes=d.pnotes||[];S.released=d.released||0;uid=Math.max(uid,d.uid||0);if(d.lang)S.lang=d.lang;S.theme=d.theme||null;if(typeof d.lean==='boolean')S.lean=d.lean;if(d.name)D.name=d.name;S.pick=null;if(!STAGES.length)STAGES.push({id:nid('p'),s:'me',n:['Chặng đầu tiên','First stage'],m0:0,m1:2,pct:0,ms:[],hist:[]});if(!STAGES.some(x=>x.id===S.sel))S.sel=STAGES[0].id}
-const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
-const lsSet=j=>{try{localStorage.setItem(LS,j)}catch(e){}};
+const lsGet=()=>{try{return JSON.parse(sessionStorage.getItem(LS)||'null')}catch(e){return null}};
+const lsSet=j=>{try{sessionStorage.setItem(LS,j)}catch(e){}};
 function paintSync(){const e=$('gchip');if(!e)return;e.textContent=t({local:'gLocal',saving:'gSaving',saved:'gSaved',auth:'gAuth',error:'gErr'}[G.state]||'gLocal');e.className='chip g '+G.state}
 function persist(){if(!G.ready)return;const g=sig();if(g===G.last)return;G.last=g;G.at=Date.now();lsSet(JSON.stringify(snap()));
  if(G.tok&&Date.now()<G.exp){G.state='saving';clearTimeout(G.timer);G.timer=setTimeout(pushDrive,2000)}else if(G.tok||G.known){G.tok=null;G.state='auth'}paintSync()}
@@ -772,11 +776,19 @@ async function pushDrive(){if(!G.tok)return;const body=JSON.stringify(snap());tr
  else{const b='mamb',mp='--'+b+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify({name:FN,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';const r=await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});G.fid=(await r.json()).id}
  G.state='saved'}catch(e){if(G.state!=='auth')G.state='error'}paintSync()}
 async function pullDrive(){G.state='saving';paintSync();try{G.fid=await findFile();if(G.fid){const r=await dfetch('https://www.googleapis.com/drive/v3/files/'+G.fid+'?alt=media');const d=await r.json();if((d.at||0)>(G.at||0)){apply(d);G.at=d.at;G.last=sig();lsSet(JSON.stringify(snap()));G.state='saved'}else await pushDrive()}else await pushDrive()}catch(e){if(G.state!=='auth')G.state='error'}paintSync();render()}
+async function sha256(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str.trim().toLowerCase()));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function checkAllowed(tok){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return false;const info=await r.json();return ALLOWED_HASHES.has(await sha256(info.email||''))}catch(e){return false}}
 function signIn(){if(!gOK||!(window.google&&google.accounts)){G.state='error';paintSync();return}
- if(!G.tc)G.tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SC,callback:r=>{if(r.error){G.state='auth';paintSync();return}G.tok=r.access_token;G.exp=Date.now()+(r.expires_in-60)*1000;G.known=true;try{localStorage.setItem('mam.g','1')}catch(e){}S.in=true;pullDrive()},error_callback:()=>{G.state='auth';paintSync()}});
- G.tc.requestAccessToken(G.known?{prompt:''}:{})}
+ G.deny='';
+ if(!G.tc)G.tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SC,callback:async r=>{
+  if(r.error){G.state='auth';paintSync();return}
+  const ok=await checkAllowed(r.access_token);
+  if(!ok){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(e){}G.tok=null;G.state='local';G.deny=S.lang==='vi'?'Tài khoản này chưa có quyền truy cập.':'This account is not allowed.';render();return}
+  G.tok=r.access_token;G.exp=Date.now()+(r.expires_in-60)*1000;G.known=true;try{sessionStorage.setItem('mam.g','1')}catch(e){}S.in=true;pullDrive()
+ },error_callback:()=>{G.state='auth';paintSync()}});
+ G.tc.requestAccessToken(G.known?{prompt:''}:{prompt:'select_account'})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.tok&&G.state==='saving'){clearTimeout(G.timer);pushDrive()}});
-try{G.known=!!localStorage.getItem('mam.g')}catch(e){}
+try{G.known=!!sessionStorage.getItem('mam.g')}catch(e){}
 {const c=lsGet();if(c){apply(c);G.at=c.at||0}G.last=sig();G.ready=true}
 mount();lastZone=zone();render();
 </script>
